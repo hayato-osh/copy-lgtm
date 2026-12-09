@@ -10,6 +10,8 @@
 /coverage
 /test-results
 /playwright-report
+# pnpm verify（.claude/skills/verify-extension）が書き出す証拠
+/.verify-artifacts
 # pnpm auth:github が書き出す GitHub のログイン状態（シークレットに登録して使う）
 .github-auth.json
 
