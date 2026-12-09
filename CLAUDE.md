@@ -73,6 +73,11 @@ pnpm test:e2e
 # 本物の github.com に対するE2E（GitHubのUI変更検知。ビルド済みで実行）
 pnpm test:e2e:real
 
+# 拡張機能を実際にChromiumで動かして証拠（スクリーンショット等）を残す（ビルド済みで実行）
+# 手順とフィーチャーマップは .claude/skills/verify-extension/
+pnpm verify doctor
+pnpm verify copy-new-ui
+
 # 新しいLGTM画像を生成してimages/に書き出す（PIXABAY_API_KEYが必要）
 pnpm generate:images
 ```
