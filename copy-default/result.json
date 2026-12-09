@@ -1,0 +1,31 @@
+{
+  "command": "copy-default",
+  "at": "2026-12-09T11:57:56.926Z",
+  "results": [
+    {
+      "step": "PR ページ: Copy LGTM ボタンが注入される",
+      "ok": true,
+      "detail": "https://github.com/verify-owner/verify-repo/pull/1/changes にボタンが表示された"
+    },
+    {
+      "step": "画像の出どころ",
+      "ok": true,
+      "detail": "https://raw.githubusercontent.com/hayato-osh/copy-lgtm/main/images/10438488.jpg は配信中の imageUrls.jsonに含まれる"
+    },
+    {
+      "step": "PR ページ: クリックで LGTM 画像が textarea に入る",
+      "ok": true,
+      "detail": "textarea = <img alt=\"LGTM\" src=\"https://raw.githubusercontent.com/hayato-osh/copy-lgtm/main/images/10438488.jpg\" width=\"600px\" />"
+    },
+    {
+      "step": "PR ページ: Success! が表示される",
+      "ok": true,
+      "detail": "Success! のツールチップが出た"
+    },
+    {
+      "step": "PR ページ: Approve が 選択されない",
+      "ok": true,
+      "detail": "Approve checked = false"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "command": "settings",
+  "at": "2026-12-09T11:57:52.135Z",
+  "results": [
+    {
+      "step": "popup: Approve 自動選択を ON にする",
+      "ok": true,
+      "detail": "チェックボックスが checked になった（1 回目のクリックで反映）"
+    },
+    {
+      "step": "popup: 画像 URL を登録する",
+      "ok": true,
+      "detail": "入力欄に https://example.com/verify-lgtm.png が入った"
+    },
+    {
+      "step": "storage: 設定が保存されている",
+      "ok": true,
+      "detail": "{\"AutomaticallySelect\":\"true\",\"urls\":\"[\\\"https://example.com/verify-lgtm.png\\\"]\"}"
+    },
+    {
+      "step": "popup: 開き直しても設定が残っている",
+      "ok": true,
+      "detail": "再読み込み後もチェックと URL が表示される"
+    }
+  ]
+}

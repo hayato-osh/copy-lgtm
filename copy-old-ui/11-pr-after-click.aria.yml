@@ -1,0 +1,8 @@
+- button "Review changes"
+- button "Copy LGTM" [disabled]
+- text: Success!
+- textbox: <img alt="LGTM" src="https://example.com/verify-lgtm.png" width="600px" />
+- radio "Comment"
+- text: Comment
+- radio "Approve" [checked]
+- text: Approve

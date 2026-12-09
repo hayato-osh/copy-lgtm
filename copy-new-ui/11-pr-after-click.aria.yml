@@ -1,0 +1,9 @@
+- banner:
+  - button "Submit review"
+  - button "Copy LGTM" [disabled]
+  - text: Success!
+- textbox "Markdown value": <img alt="LGTM" src="https://example.com/verify-lgtm.png" width="600px" />
+- radio "Comment"
+- text: Comment
+- radio "Approve" [checked]
+- text: Approve

@@ -1,0 +1,11 @@
+{
+  "command": "no-inject",
+  "at": "2026-12-09T11:57:59.594Z",
+  "results": [
+    {
+      "step": "Conversation ページ: ボタンが出ない",
+      "ok": true,
+      "detail": "1500ms 待っても Copy LGTM ボタンは 0 個"
+    }
+  ]
+}

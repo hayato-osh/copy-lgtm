@@ -1,0 +1,46 @@
+{
+  "command": "copy-old-ui",
+  "at": "2026-12-09T11:57:55.421Z",
+  "results": [
+    {
+      "step": "popup: Approve 自動選択を ON にする",
+      "ok": true,
+      "detail": "チェックボックスが checked になった（2 回目のクリックで反映）"
+    },
+    {
+      "step": "popup: 画像 URL を登録する",
+      "ok": true,
+      "detail": "入力欄に https://example.com/verify-lgtm.png が入った"
+    },
+    {
+      "step": "storage: 設定が保存されている",
+      "ok": true,
+      "detail": "{\"AutomaticallySelect\":\"true\",\"urls\":\"[\\\"https://example.com/verify-lgtm.png\\\"]\"}"
+    },
+    {
+      "step": "popup: 開き直しても設定が残っている",
+      "ok": true,
+      "detail": "再読み込み後もチェックと URL が表示される"
+    },
+    {
+      "step": "PR ページ: Copy LGTM ボタンが注入される",
+      "ok": true,
+      "detail": "https://github.com/verify-owner/verify-repo/pull/1/files にボタンが表示された"
+    },
+    {
+      "step": "PR ページ: クリックで LGTM 画像が textarea に入る",
+      "ok": true,
+      "detail": "textarea = <img alt=\"LGTM\" src=\"https://example.com/verify-lgtm.png\" width=\"600px\" />"
+    },
+    {
+      "step": "PR ページ: Success! が表示される",
+      "ok": true,
+      "detail": "Success! のツールチップが出た"
+    },
+    {
+      "step": "PR ページ: Approve が 選択される",
+      "ok": true,
+      "detail": "Approve checked = true"
+    }
+  ]
+}

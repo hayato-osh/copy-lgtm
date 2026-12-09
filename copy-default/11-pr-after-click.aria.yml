@@ -1,0 +1,9 @@
+- banner:
+  - button "Submit review"
+  - button "Copy LGTM" [disabled]
+  - text: Success!
+- textbox "Markdown value": <img alt="LGTM" src="https://raw.githubusercontent.com/hayato-osh/copy-lgtm/main/images/10438488.jpg" width="600px" />
+- radio "Comment" [checked]
+- text: Comment
+- radio "Approve"
+- text: Approve

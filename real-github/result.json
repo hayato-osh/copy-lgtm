@@ -1,0 +1,11 @@
+{
+  "command": "real-github",
+  "at": "2026-12-09T11:58:01.614Z",
+  "results": [
+    {
+      "step": "本物の GitHub（未ログイン・旧UI）: ボタンが注入される",
+      "ok": true,
+      "detail": "https://github.com/hayato-osh/copy-lgtm/pull/18/files にボタンが表示された（未ログインなのでレビュー欄はなく、挿入は確認できない）"
+    }
+  ]
+}

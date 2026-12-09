@@ -1,0 +1,26 @@
+{
+  "command": "doctor",
+  "at": "2026-12-09T11:57:50.920Z",
+  "results": [
+    {
+      "step": "build: manifest がある",
+      "ok": true,
+      "detail": "Copy LGTM 3.1.1"
+    },
+    {
+      "step": "build: src より新しい",
+      "ok": true,
+      "detail": "ビルド後に変更された src/images のファイルなし"
+    },
+    {
+      "step": "chromium: Playwright の Chromium がある",
+      "ok": true,
+      "detail": "/Users/h_oshima/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+    },
+    {
+      "step": "extension: サービスワーカーが起動する",
+      "ok": true,
+      "detail": "extension id odajldkfddedmhkkdgkbhmhinckhfedi"
+    }
+  ]
+}

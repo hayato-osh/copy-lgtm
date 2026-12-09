@@ -1,0 +1,124 @@
+## Launch
+Done in 79ms using pnpm v12.4.0
+🟢 DONE   | Finished in 1503ms!
+## Doctor
+PASS build: manifest がある: Copy LGTM 3.1.1
+PASS build: src より新しい: ビルド後に変更された src/images のファイルなし
+PASS chromium: Playwright の Chromium がある: /Users/h_oshima/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+PASS extension: サービスワーカーが起動する: extension id odajldkfddedmhkkdgkbhmhinckhfedi
+
+OK doctor: 4/4 passed
+evidence: .verify-artifacts/run/doctor/
+## Drive
+### settings
+  screenshot: .verify-artifacts/run/settings/01-popup-initial.png
+PASS popup: Approve 自動選択を ON にする: チェックボックスが checked になった（1 回目のクリックで反映）
+PASS popup: 画像 URL を登録する: 入力欄に https://example.com/verify-lgtm.png が入った
+  screenshot: .verify-artifacts/run/settings/02-popup-configured.png
+PASS storage: 設定が保存されている: {"AutomaticallySelect":"true","urls":"[\"https://example.com/verify-lgtm.png\"]"}
+PASS popup: 開き直しても設定が残っている: 再読み込み後もチェックと URL が表示される
+  screenshot: .verify-artifacts/run/settings/03-popup-reopened.png
+
+OK settings: 4/4 passed
+evidence: .verify-artifacts/run/settings/
+### copy-new-ui
+  screenshot: .verify-artifacts/run/copy-new-ui/01-popup-initial.png
+PASS popup: Approve 自動選択を ON にする: チェックボックスが checked になった（2 回目のクリックで反映）
+PASS popup: 画像 URL を登録する: 入力欄に https://example.com/verify-lgtm.png が入った
+  screenshot: .verify-artifacts/run/copy-new-ui/02-popup-configured.png
+PASS storage: 設定が保存されている: {"AutomaticallySelect":"true","urls":"[\"https://example.com/verify-lgtm.png\"]"}
+PASS popup: 開き直しても設定が残っている: 再読み込み後もチェックと URL が表示される
+  screenshot: .verify-artifacts/run/copy-new-ui/03-popup-reopened.png
+PASS PR ページ: Copy LGTM ボタンが注入される: https://github.com/verify-owner/verify-repo/pull/1/changes にボタンが表示された
+  screenshot: .verify-artifacts/run/copy-new-ui/10-pr-before-click.png
+PASS PR ページ: クリックで LGTM 画像が textarea に入る: textarea = <img alt="LGTM" src="https://example.com/verify-lgtm.png" width="600px" />
+PASS PR ページ: Success! が表示される: Success! のツールチップが出た
+PASS PR ページ: Approve が 選択される: Approve checked = true
+  screenshot: .verify-artifacts/run/copy-new-ui/11-pr-after-click.png
+  aria: .verify-artifacts/run/copy-new-ui/11-pr-after-click.aria.yml
+
+OK copy-new-ui: 8/8 passed
+evidence: .verify-artifacts/run/copy-new-ui/
+### copy-old-ui
+  screenshot: .verify-artifacts/run/copy-old-ui/01-popup-initial.png
+PASS popup: Approve 自動選択を ON にする: チェックボックスが checked になった（2 回目のクリックで反映）
+PASS popup: 画像 URL を登録する: 入力欄に https://example.com/verify-lgtm.png が入った
+  screenshot: .verify-artifacts/run/copy-old-ui/02-popup-configured.png
+PASS storage: 設定が保存されている: {"AutomaticallySelect":"true","urls":"[\"https://example.com/verify-lgtm.png\"]"}
+PASS popup: 開き直しても設定が残っている: 再読み込み後もチェックと URL が表示される
+  screenshot: .verify-artifacts/run/copy-old-ui/03-popup-reopened.png
+PASS PR ページ: Copy LGTM ボタンが注入される: https://github.com/verify-owner/verify-repo/pull/1/files にボタンが表示された
+  screenshot: .verify-artifacts/run/copy-old-ui/10-pr-before-click.png
+PASS PR ページ: クリックで LGTM 画像が textarea に入る: textarea = <img alt="LGTM" src="https://example.com/verify-lgtm.png" width="600px" />
+PASS PR ページ: Success! が表示される: Success! のツールチップが出た
+PASS PR ページ: Approve が 選択される: Approve checked = true
+  screenshot: .verify-artifacts/run/copy-old-ui/11-pr-after-click.png
+  aria: .verify-artifacts/run/copy-old-ui/11-pr-after-click.aria.yml
+
+OK copy-old-ui: 8/8 passed
+evidence: .verify-artifacts/run/copy-old-ui/
+### copy-default
+PASS PR ページ: Copy LGTM ボタンが注入される: https://github.com/verify-owner/verify-repo/pull/1/changes にボタンが表示された
+  screenshot: .verify-artifacts/run/copy-default/10-pr-before-click.png
+PASS 画像の出どころ: https://raw.githubusercontent.com/hayato-osh/copy-lgtm/main/images/10438488.jpg は配信中の imageUrls.jsonに含まれる
+PASS PR ページ: クリックで LGTM 画像が textarea に入る: textarea = <img alt="LGTM" src="https://raw.githubusercontent.com/hayato-osh/copy-lgtm/main/images/10438488.jpg" width="600px" />
+PASS PR ページ: Success! が表示される: Success! のツールチップが出た
+PASS PR ページ: Approve が 選択されない: Approve checked = false
+  screenshot: .verify-artifacts/run/copy-default/11-pr-after-click.png
+  aria: .verify-artifacts/run/copy-default/11-pr-after-click.aria.yml
+
+OK copy-default: 5/5 passed
+evidence: .verify-artifacts/run/copy-default/
+### no-inject
+PASS Conversation ページ: ボタンが出ない: 1500ms 待っても Copy LGTM ボタンは 0 個
+  screenshot: .verify-artifacts/run/no-inject/10-overview.png
+  aria: .verify-artifacts/run/no-inject/10-overview.aria.yml
+
+OK no-inject: 1/1 passed
+evidence: .verify-artifacts/run/no-inject/
+### real-github
+PASS 本物の GitHub（未ログイン・旧UI）: ボタンが注入される: https://github.com/hayato-osh/copy-lgtm/pull/18/files にボタンが表示された（未ログインなのでレビュー欄はなく、挿入は確認できない）
+  screenshot: .verify-artifacts/run/real-github/10-real-old-ui.png
+
+OK real-github: 1/1 passed
+evidence: .verify-artifacts/run/real-github/
+## Cleanup
+leftover chromium: 0
+(eval):6: no matches found: /var/folders/kk/z2yym7dn6d33d64ywcgvtthc0000gn/T//copy-lgtm-verify-*
+leftover profiles: 0
+## Evidence after cleanup
+.verify-artifacts/run/copy-default/10-pr-before-click.png
+.verify-artifacts/run/copy-default/11-pr-after-click.aria.yml
+.verify-artifacts/run/copy-default/11-pr-after-click.png
+.verify-artifacts/run/copy-default/console.log
+.verify-artifacts/run/copy-default/result.json
+.verify-artifacts/run/copy-new-ui/01-popup-initial.png
+.verify-artifacts/run/copy-new-ui/02-popup-configured.png
+.verify-artifacts/run/copy-new-ui/03-popup-reopened.png
+.verify-artifacts/run/copy-new-ui/10-pr-before-click.png
+.verify-artifacts/run/copy-new-ui/11-pr-after-click.aria.yml
+.verify-artifacts/run/copy-new-ui/11-pr-after-click.png
+.verify-artifacts/run/copy-new-ui/console.log
+.verify-artifacts/run/copy-new-ui/result.json
+.verify-artifacts/run/copy-old-ui/01-popup-initial.png
+.verify-artifacts/run/copy-old-ui/02-popup-configured.png
+.verify-artifacts/run/copy-old-ui/03-popup-reopened.png
+.verify-artifacts/run/copy-old-ui/10-pr-before-click.png
+.verify-artifacts/run/copy-old-ui/11-pr-after-click.aria.yml
+.verify-artifacts/run/copy-old-ui/11-pr-after-click.png
+.verify-artifacts/run/copy-old-ui/console.log
+.verify-artifacts/run/copy-old-ui/result.json
+.verify-artifacts/run/doctor/console.log
+.verify-artifacts/run/doctor/result.json
+.verify-artifacts/run/no-inject/10-overview.aria.yml
+.verify-artifacts/run/no-inject/10-overview.png
+.verify-artifacts/run/no-inject/console.log
+.verify-artifacts/run/no-inject/result.json
+.verify-artifacts/run/real-github/10-real-old-ui.png
+.verify-artifacts/run/real-github/console.log
+.verify-artifacts/run/real-github/result.json
+.verify-artifacts/run/settings/01-popup-initial.png
+.verify-artifacts/run/settings/02-popup-configured.png
+.verify-artifacts/run/settings/03-popup-reopened.png
+.verify-artifacts/run/settings/console.log
+.verify-artifacts/run/settings/result.json
