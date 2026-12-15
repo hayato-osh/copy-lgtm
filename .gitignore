@@ -50,3 +50,5 @@ keys.json
 # 旧 firebase 時代の残骸（画像は images/ にコミットする）
 credential.json
 uploaded/
+# tsc が書き出すビルド情報
+*.tsbuildinfo
