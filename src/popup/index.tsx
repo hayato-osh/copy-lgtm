@@ -1,8 +1,10 @@
 import githubIcon from "data-base64:~assets/github-icon.svg";
 import logo from "data-base64:~assets/logo.svg";
 import { useStorage } from "@plasmohq/storage/hook";
-import { type ChangeEvent, useState } from "react";
+import type { ChangeEvent } from "react";
 import * as style from "./index.module.pcss";
+
+const MAX_URLS = 8;
 
 const Popup = () => {
   const [isChecked, setIsChecked] = useStorage<boolean>(
@@ -10,19 +12,10 @@ const Popup = () => {
     (v) => (v === undefined ? false : v),
   );
 
-  const [initialUrls, setInitialUrls] = useState<string[]>([]);
-
   const [urls, setUrls] = useStorage<string[]>("urls", (v) =>
     // 空文字列は除外する
     v === undefined ? [] : v.filter((url) => url !== ""),
   );
-
-  const initialUrlsLength = initialUrls.length;
-
-  // key を固定するために、初期値を保持する
-  if (urls.length !== 0 && initialUrlsLength === 0) {
-    setInitialUrls(urls);
-  }
 
   const onChangeCheck = async (e: ChangeEvent<HTMLInputElement>) => {
     await setIsChecked(e.target.checked);
@@ -38,13 +31,9 @@ const Popup = () => {
     });
   };
 
-  const disabledIncreaseButton = initialUrlsLength >= 8 || urls.at(-1) === "";
+  const isFull = urls.length >= MAX_URLS;
 
   const onClickIncreaseButton = async () => {
-    // 8個以上は登録できないようにする
-    if (initialUrlsLength > 8) {
-      return;
-    }
     await setUrls((currentUrls) => [...currentUrls, ""]);
   };
 
@@ -54,7 +43,7 @@ const Popup = () => {
         <img src={logo} alt="Copy LGTM" className={style.logo} />
         <a
           href="https://github.com/hayato-osh/copy-lgtm"
-          target="_ blank"
+          target="_blank"
           rel="noopener noreferrer"
         >
           <img src={githubIcon} alt="GitHub" className={style.githubIcon} />
@@ -74,12 +63,13 @@ const Popup = () => {
       <div className={style.urlControl}>
         <label className={`${style.label} ${style.urlList}`}>
           LGTM Image URLs (format: https://*)
-          {[...Array(urls.length).keys()].map((_value, i) => (
+          {urls.map((url, i) => (
             <input
-              key={initialUrls[i]}
+              // biome-ignore lint/suspicious/noArrayIndexKey: 入力欄は末尾に足すだけで並び替えも削除もしない
+              key={i}
               type="url"
               className={style.input}
-              value={urls[i]}
+              value={url}
               onChange={(e) => onChangeValue(e, i)}
               // biome-ignore lint/a11y/noAutofocus: 足した入力欄にそのまま入力できるようにする
               autoFocus={i === urls.length - 1}
@@ -90,12 +80,12 @@ const Popup = () => {
           type="button"
           className={style.button}
           onClick={onClickIncreaseButton}
-          disabled={disabledIncreaseButton}
+          disabled={isFull || urls.at(-1) === ""}
         >
           Increase Input
         </button>
-        {initialUrlsLength >= 8 && (
-          <span>※No more than 8 images can be registered</span>
+        {isFull && (
+          <span>※No more than {MAX_URLS} images can be registered</span>
         )}
       </div>
     </div>
