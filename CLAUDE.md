@@ -99,10 +99,6 @@ pnpm generate:images
 - `PLASMO_PUBLIC_IMAGES_JSON`: 画像と`imageUrls.json`を配信するベースURL（`https://raw.githubusercontent.com/hayato-osh/copy-lgtm/main/images`）
 - `PLASMO_PUBLIC_VERSION`: 拡張機能のバージョン（デフォルトはpackage.jsonのバージョン）
 
-## パスエイリアス
-
-TypeScriptのパスエイリアス`@/*`は`./src/*`にマップされます（tsconfig.jsonで設定）。
-
 ## コードスタイル
 
 - Biomeでリント・フォーマット

@@ -1,17 +1,10 @@
 import githubIcon from "data-base64:~assets/github-icon.svg";
 import logo from "data-base64:~assets/logo.svg";
 import { useStorage } from "@plasmohq/storage/hook";
-
 import { type ChangeEvent, useState } from "react";
-
-import { Button } from "@/components/Button/Button";
-import { Checkbox } from "@/components/Checkbox/Checkbox";
-import { Input } from "@/components/Input/Input";
-import { Label } from "@/components/Label/Label";
-
 import * as style from "./index.module.pcss";
 
-const popup = () => {
+const Popup = () => {
   const [isChecked, setIsChecked] = useStorage<boolean>(
     "AutomaticallySelect",
     (v) => (v === undefined ? false : v),
@@ -68,30 +61,39 @@ const popup = () => {
         </a>
       </header>
       <div>
-        <Label>
-          <Checkbox onChange={onChangeCheck} checked={isChecked} />
+        <label className={style.label}>
+          <input
+            type="checkbox"
+            className={style.checkbox}
+            onChange={onChangeCheck}
+            checked={isChecked}
+          />
           Automatically Select Approve
-        </Label>
+        </label>
       </div>
-      <div className={style.inputControl}>
-        <Label className={style.inputLabel}>
+      <div className={style.urlControl}>
+        <label className={`${style.label} ${style.urlList}`}>
           LGTM Image URLs (format: https://*)
           {[...Array(urls.length).keys()].map((_value, i) => (
-            <Input
+            <input
               key={initialUrls[i]}
               type="url"
+              className={style.input}
               value={urls[i]}
               onChange={(e) => onChangeValue(e, i)}
+              // biome-ignore lint/a11y/noAutofocus: 足した入力欄にそのまま入力できるようにする
               autoFocus={i === urls.length - 1}
             />
           ))}
-        </Label>
-        <Button
+        </label>
+        <button
+          type="button"
+          className={style.button}
           onClick={onClickIncreaseButton}
           disabled={disabledIncreaseButton}
         >
           Increase Input
-        </Button>
+        </button>
         {initialUrlsLength >= 8 && (
           <span>※No more than 8 images can be registered</span>
         )}
@@ -100,4 +102,4 @@ const popup = () => {
   );
 };
 
-export default popup;
+export default Popup;
