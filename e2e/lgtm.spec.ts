@@ -91,6 +91,22 @@ test("旧UI: ボタンが注入され、クリックでLGTM画像がtextareaに�
   ).toBeChecked();
 });
 
+test("カスタム画像が未設定なら、配信中または同梱の一覧から画像が入る", async ({
+  context,
+  serveGitHubPage,
+}) => {
+  await serveGitHubPage("new-ui.html");
+
+  const page = await context.newPage();
+  await page.goto("https://github.com/test-owner/test-repo/pull/1/changes");
+
+  await copyLgtmButton(page).click();
+
+  await expect(page.getByLabel("Markdown value")).toHaveValue(
+    /^<img alt="LGTM" src="https:\/\/raw\.githubusercontent\.com\/hayato-osh\/copy-lgtm\/main\/images\/\d+\.jpg" width="600px" \/>$/,
+  );
+});
+
 test("差分ページ以外にはボタンを注入しない", async ({
   context,
   serveGitHubPage,
