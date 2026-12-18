@@ -24,14 +24,18 @@ Copy LGTMは、Plasmoフレームワークで構築されたChrome拡張機能�
 - `getInlineAnchorList`でボタンの挿入位置を決める。新UI: `button[class*="ReviewMenuButton"]`（ラベルは "Submit review" / "Submit comments"）の直後、旧UI: `.pr-toolbar > .diffbar > .pr-review-tools`の直後
 - 主な機能：ランダムなLGTM画像をPRレビューのテキストエリアにコピー
 - ユーザー設定に基づいて「Approve」ラジオボタンを自動選択（オプション）
-- 挿入前にテキストエリアに画像が既に存在するかチェック
+- 画像の候補の決め方（カスタムURL → 配信中の一覧 → 同梱の一覧）はこのファイルの`loadImageUrls`だけが持つ
+
+**レビューフォームの DOM 操作** (`src/github/reviewForm.ts`):
+- GitHub のセレクタ（新旧UI）はすべてここに置く。ボタンの置き場所・フォームを開くボタン・textarea・Approve ラジオ
+- `src/contents/`に置くと Plasmo が content script として扱うので、content script 以外のモジュールはここや`src/lib/`に置く
 
 **バックグラウンドメッセージハンドラー** (`src/background/messages/getImages.ts`):
-- `${PLASMO_PUBLIC_IMAGES_JSON}/imageUrls.json`（GitHubのraw URL）からLGTM画像のURL一覧を取得
-- 取得に失敗した場合はビルド時に同梱した`images/imageUrls.json`にフォールバック
+- `${PLASMO_PUBLIC_IMAGES_JSON}/imageUrls.json`（GitHubのraw URL）を取得して、中身をそのまま返す（取れなければ`null`）
+- 検証と同梱の`images/imageUrls.json`へのフォールバックは content script 側で行う
 
 **ポップアップ** (`src/popup/index.tsx`):
-- 拡張機能の設定UI
+- 拡張機能の設定UI。ポップアップでしか使わない要素とスタイルは`src/popup/`に置く（共有コンポーネントは持たない）
 - 最大8個のカスタムLGTM画像URLをユーザーが設定可能
 - LGTM画像コピー時に自動的に「Approve」を選択するトグル
 - `@plasmohq/storage/hook`を使用した永続的なストレージ
@@ -84,8 +88,8 @@ pnpm generate:images
 
 ## テスト
 
-- **ユニットテスト（Vitest）**: URL検証・サニタイズ・エスケープ・ページ判定などの純粋関数は`src/lib/`（`imageUrls.ts`, `githubPage.ts`）に切り出し、`src/lib/*.test.ts`でテストする。DOMに触るロジックを足すときも、純粋な部分は`src/lib/`に置くこと
-- **E2Eテスト（Playwright、`e2e/`）**: `build/chrome-mv3-prod`をヘッドレスChromium（`channel: "chromium"`＋persistent context）に読み込み、`context.route`で`github.com`へのアクセスに`e2e/pages/`のフィクスチャHTML（新UI・旧UIのPR差分ページを最小再現）を返して、ボタン注入→クリック→textareaへの画像挿入→Approve自動選択までを検証する
+- **ユニットテスト（Vitest）**: URL検証・サニタイズ・コメントの組み立て・ページ判定などの純粋関数は`src/lib/`（`imageUrls.ts`, `githubPage.ts`）に切り出し、`src/lib/*.test.ts`でテストする。DOMに触るロジックを足すときも、純粋な部分は`src/lib/`に置くこと
+- **E2Eテスト（Playwright、`e2e/`）**: `build/chrome-mv3-prod`をヘッドレスChromium（`channel: "chromium"`＋persistent context）に読み込み、`context.route`で`github.com`へのアクセスに`e2e/pages/`のフィクスチャHTML（新UI・旧UIのPR差分ページを最小再現）を返して、ボタン注入→クリック→textareaへの画像挿入→Approve自動選択までと、ポップアップの登録上限を検証する
 - E2Eでのストレージのシードは拡張機能のサービスワーカー上で`chrome.storage.sync.set`する（`e2e/fixtures.ts`の`seedStorage`）。popupページ経由のシードはpopup側の`useStorage`初期化と競合して値が消えることがあるので使わない
 - フィクスチャは実際のGitHub DOMの最小再現なので、GitHubのUI変更には追従できない。セレクタを変えたら本物のPRページでの確認も1回は行うこと
 - **本物のGitHubに対するチェック（`e2e/real/`、`pnpm test:e2e:real`）**: open のまま維持している公開PR（#18 Sample PR。マージ済みPRだとApproveラジオが出ない）の差分ページに拡張機能を実際に注入して、GitHub側のUI変更による破壊を検知する。`playwright.real.config.ts`で分離し、通常の`pnpm test:e2e`からは除外。`ci.yml`の`real-github`ジョブがPRごとに実行する（手動実行も可）
@@ -98,10 +102,6 @@ pnpm generate:images
 - `PIXABAY_API_KEY`: 画像取得用のPixabay APIキー
 - `PLASMO_PUBLIC_IMAGES_JSON`: 画像と`imageUrls.json`を配信するベースURL（`https://raw.githubusercontent.com/hayato-osh/copy-lgtm/main/images`）
 - `PLASMO_PUBLIC_VERSION`: 拡張機能のバージョン（デフォルトはpackage.jsonのバージョン）
-
-## パスエイリアス
-
-TypeScriptのパスエイリアス`@/*`は`./src/*`にマップされます（tsconfig.jsonで設定）。
 
 ## コードスタイル
 
@@ -118,11 +118,10 @@ TypeScriptのパスエイリアス`@/*`は`./src/*`にマップされます（ts
 ## 画像挿入ロジック
 
 1. ローカルストレージでカスタムURLをチェック
-2. 空の場合、バックグラウンドスクリプトから取得（GitHub raw URL → 失敗時は同梱の`images/imageUrls.json`）
-3. `https://`で始まるURLをフィルタリング（`raw.githubusercontent.com`以外は画像拡張子必須、SVGは信頼ドメインのみ）
+2. 空の場合、バックグラウンドスクリプトから取得（GitHub raw URL → 取れない・有効なURLがなければ同梱の`images/imageUrls.json`）
+3. どの候補も`sanitizeImageUrls`を通す：`https://`のみ（`raw.githubusercontent.com`以外は画像拡張子必須、SVGは信頼ドメインのみ）
 4. ランダムに画像を選択
-5. テキストエリアに画像が既に存在するかチェック（`<img alt="LGTM"`を検索）
-6. HTMLを挿入：`<img alt="LGTM" src="${url}" width="600px" />`
+5. `appendLgtmImage`（`src/lib/imageUrls.ts`）でコメントを組み立てる。既に`<img alt="LGTM"`があればそのまま、なければ`<img alt="LGTM" src="${url}" width="600px" />`を末尾の行に足す
 7. 自動選択が有効な場合、「Approve」ラジオボタンを`click()`で選択（Reactのcontrolled inputに反映させるため）
 
 ## GitHub連携

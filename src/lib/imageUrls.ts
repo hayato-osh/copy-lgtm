@@ -100,3 +100,17 @@ export const escapeHtml = (unsafe: string): string => {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 };
+
+const LGTM_IMG_PREFIX = '<img alt="LGTM"';
+
+/**
+ * レビューコメントの末尾に LGTM 画像を足した文字列を返す
+ * 既に LGTM 画像が入っていれば、そのまま返す
+ */
+export const appendLgtmImage = (comment: string, imageUrl: string): string => {
+  if (comment.includes(LGTM_IMG_PREFIX)) {
+    return comment;
+  }
+  const img = `${LGTM_IMG_PREFIX} src="${escapeHtml(imageUrl)}" width="600px" />`;
+  return comment === "" ? img : `${comment}\n${img}`;
+};

@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { escapeHtml, isValidImageUrl, sanitizeImageUrls } from "./imageUrls";
+import {
+  appendLgtmImage,
+  escapeHtml,
+  isValidImageUrl,
+  sanitizeImageUrls,
+} from "./imageUrls";
 
 beforeEach(() => {
   // 不正URLのテストで console が汚れないようにする
@@ -89,6 +94,34 @@ describe("escapeHtml", () => {
   it("通常のURLはそのまま返す", () => {
     expect(escapeHtml("https://example.com/lgtm.png")).toBe(
       "https://example.com/lgtm.png",
+    );
+  });
+});
+
+describe("appendLgtmImage", () => {
+  const img =
+    '<img alt="LGTM" src="https://example.com/lgtm.png" width="600px" />';
+
+  it("空のコメントには画像だけを入れる", () => {
+    expect(appendLgtmImage("", "https://example.com/lgtm.png")).toBe(img);
+  });
+
+  it("既存のコメントの次の行に画像を足す", () => {
+    expect(appendLgtmImage("nice!", "https://example.com/lgtm.png")).toBe(
+      `nice!\n${img}`,
+    );
+  });
+
+  it("既にLGTM画像があればそのまま返す", () => {
+    const comment = `nice!\n${img}`;
+    expect(appendLgtmImage(comment, "https://example.com/other.png")).toBe(
+      comment,
+    );
+  });
+
+  it("URLの属性値をエスケープする", () => {
+    expect(appendLgtmImage("", 'https://example.com/a".png')).toBe(
+      '<img alt="LGTM" src="https://example.com/a&quot;.png" width="600px" />',
     );
   });
 });
