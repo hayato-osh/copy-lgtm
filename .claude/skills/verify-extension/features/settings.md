@@ -7,7 +7,7 @@
 - `settings-approve` で、Approve 自動選択を切り替える
 - `settings-urls` で、画像 URL の入力欄を増やして URL を登録する
 - `settings-persist` で、ポップアップを開き直しても設定が残ることを確かめる
-- `settings-limit` で、8 個登録すると `Increase Input` が押せなくなり注意書きが出ることを確かめる（helper 未対応）
+- `settings-limit` で、8 個以上登録した状態でポップアップを開き直すと `Increase Input` が押せなくなり、`※No more than 8 images can be registered` が出ることを確かめる（helper 未対応）。上限は開いた時点の件数で判定されるので、1 回の表示の中では 9 個目以降も追加できてしまう
 
 ## How to get to it (user POV)
 
@@ -23,6 +23,7 @@ Preconditions:
 - **Approve 自動選択。** `checkbox "Automatically Select Approve"` にチェックを入れる。`pnpm verify settings` でこの操作が走る。チェックが付き、ストレージに `AutomaticallySelect: "true"` が入る。
 - **URL 登録。** `button "Increase Input"` を押し、増えた `input[type="url"]` に `https://example.com/verify-lgtm.png` を入れる。ストレージに `urls: "[\"https://example.com/verify-lgtm.png\"]"` が入る。
 - **保持。** ポップアップを再読み込みする。チェックと URL がそのまま表示される。
+- **上限（手で操作する）。** `Increase Input` を押して増えた欄に URL を貼る操作を 8 回繰り返し、ポップアップを再読み込みする。`button "Increase Input"` が disabled になり、`※No more than 8 images can be registered` が出る。再読み込み前は disabled にならず、9 個目も入る（2026-12 に確認した挙動。CLAUDE.md の「最大8個」とは食い違う）。
 - **Proof.** `01-popup-initial.png`、`02-popup-configured.png`、`03-popup-reopened.png`、`result.json` の `storage: 設定が保存されている` の行（ストレージの中身が入っている）。
 
 ## Gotchas
@@ -30,3 +31,4 @@ Preconditions:
 - 開いた直後にチェックボックスを押すと、`useStorage` の初期読み込みが表示を未チェックに戻すことがある。そのときもストレージには `true` が入っていて、開き直せばチェックが付いている。人の速さでは起きにくいが、自動操作では 3 回中 2 回起きた。helper はチェックが反映されるまで押し直し、何回目に反映されたかを記録する
 - ストレージの値は `@plasmohq/storage` の形式で、JSON 文字列として入っている（`"true"`、`"[\"https://...\"]"`）
 - 空の入力欄はストレージ読み込み時に捨てられる。URL を入れずに閉じると欄は消える
+- URL 欄は 1 文字入力するごとに `chrome.storage.sync` に書き込む。1 文字ずつ打つ操作（`pressSequentially` など）だと、URL 4〜5 個で sync の書き込み上限（`MAX_WRITE_OPERATIONS_PER_MINUTE`、毎分 120 回）に達し、以降の入力が保存されず `Increase Input` も効かなくなる。自動操作では `fill` で一度に入れる（helper もそうしている）
