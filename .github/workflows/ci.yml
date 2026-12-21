@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # github-session だけを毎日回し、シークレットの期限切れを PR より先に main の赤で知らせる
+  schedule:
+    - cron: "17 0 * * *"
 
 permissions:
   contents: read
@@ -15,7 +18,25 @@ env:
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
 jobs:
+  # real-github が使うログイン状態の期限切れを、PR の変更による失敗と分けて先に知らせる
+  github-session:
+    runs-on: ubuntu-latest
+    outputs:
+      session: ${{ steps.check.outputs.session }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Use Node.js (.node-version)
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+      - name: Check the GitHub session
+        id: check
+        env:
+          GH_UI_CHECK_STORAGE_STATE: ${{ secrets.GH_UI_CHECK_STORAGE_STATE }}
+        run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/checkGitHubSession.mts
+
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +84,9 @@ jobs:
   # 本物の github.com に拡張機能を注入して、GitHub 側の UI 変更で壊れていないかを検知する
   # （フィクスチャベースの E2E では拾えない破壊が対象）
   real-github:
+    needs: github-session
+    # github-session が落ちても、未ログインのテストは回す
+    if: ${{ !cancelled() && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,8 +116,9 @@ jobs:
         run: pnpm exec playwright install chromium --with-deps
       - name: Run the extension against real github.com
         env:
-          # 未設定なら新UI（ログイン必須）のテストはスキップされ、旧UIのみ検証する
-          GH_UI_CHECK_STORAGE_STATE: ${{ secrets.GH_UI_CHECK_STORAGE_STATE }}
+          # 未設定か期限切れなら新UI（ログイン必須）のテストはスキップされ、旧UIのみ検証する
+          # （期限切れは github-session が赤で知らせる）
+          GH_UI_CHECK_STORAGE_STATE: ${{ needs.github-session.outputs.session != 'expired' && secrets.GH_UI_CHECK_STORAGE_STATE || '' }}
         run: pnpm test:e2e:real
       - name: Upload Playwright traces on failure
         if: failure()
