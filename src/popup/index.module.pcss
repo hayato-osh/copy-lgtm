@@ -20,18 +20,85 @@
   height: 20px;
 }
 
-.inputLabel {
-  width: inherit !important;
-  display: grid !important;
-  gap: 8px !important;
+.label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  cursor: pointer;
+  padding: 4px 0;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
-.format {
-  margin-left: 8px;
-  font-size: 12px;
-}
-
-.inputControl {
+.urlList {
   display: grid;
   gap: 8px;
+  width: inherit;
+}
+
+.checkbox {
+  appearance: auto;
+  box-sizing: border-box;
+  margin: 3px 3px 3px 0;
+  padding: initial;
+  border: initial;
+  background-color: white;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.input {
+  background-color: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  padding: 5px 12px;
+  line-height: 20px;
+}
+
+.input:focus {
+  background-color: #fff;
+}
+
+.urlControl {
+  display: grid;
+  gap: 8px;
+}
+
+.button {
+  width: 100%;
+
+  /* Settings GitHub button theme */
+  padding: 6px 12px;
+  font-weight: var(--base-text-weight-medium, 500);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+    Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  line-height: 20px;
+  color: var(--color-btn-text, #fefefe);
+  background-color: var(--color-btn-bg, #1f883d);
+  box-shadow: var(--color-btn-shadow) var(--color-btn-inset-shadow);
+  border: 1px solid;
+  border-radius: 6px;
+  border-color: var(--color-btn-border, #1f883d);
+  cursor: pointer;
+}
+
+.button:disabled {
+  fill: var(--color-primer-fg-disabled);
+  background-color: var(--color-btn-bg, #94d3a2);
+  border-color: var(--color-btn-border, rgba(31, 35, 40, 0.15));
+  color: var(--color-primer-fg-disabled, #fff);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.button:active {
+  transition: none;
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--color-btn-hover-bg, #1a7f37);
+  transition-duration: 0.1s;
+  text-decoration: none;
 }

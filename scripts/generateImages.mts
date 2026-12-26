@@ -12,7 +12,6 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { URLSearchParams } from "node:url";
-import axios from "axios";
 
 import "dotenv/config";
 import { processImage } from "./sharp/processImage.mts";
@@ -57,15 +56,19 @@ for (const c of category) {
   apiEndpoint.append("category", c);
 }
 
-const pixabayResponse = await axios.get<{ hits: PixabayHit[] }>(
+const pixabayResponse = await fetch(
   `https://pixabay.com/api?${apiEndpoint.toString()}`,
 );
+if (!pixabayResponse.ok) {
+  throw new Error(`Pixabay API failed: ${pixabayResponse.status}`);
+}
+const { hits } = (await pixabayResponse.json()) as { hits: PixabayHit[] };
 
 await mkdir(outputDir, { recursive: true });
 
 const imageUrls: string[] = [];
 
-for (const hit of pixabayResponse.data.hits) {
+for (const hit of hits) {
   const fileName = `${hit.id}.jpg`;
   const buffer = await processImage(hit.largeImageURL);
   await writeFile(`${outputDir}/${fileName}`, buffer);
