@@ -400,7 +400,16 @@ const run = async () => {
           await shot(page, "10-real-old-ui");
           return;
         }
-        await context.addCookies(JSON.parse(raw).cookies);
+        let cookies: Parameters<BrowserContext["addCookies"]>[0];
+        try {
+          cookies = JSON.parse(raw).cookies;
+        } catch {
+          // JSON.parse のエラー文は入力の一部（Cookie の値）を引用するので出さない
+          throw new Error(
+            "ログイン状態が JSON として読めない。pnpm auth:github で作り直す",
+          );
+        }
+        await context.addCookies(cookies);
         const page = await copyOnPrPage(context, {
           url: `${REAL_PR_URL}/changes`,
           textarea: NEW_UI.textarea,
